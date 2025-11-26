@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Editar vigilador</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilos.css') }}">
+</head>
+
+<body>
+    <nav class="navbar">
+        <h1>Seguridad SaaS</h1>
+        <ul>
+            <li><a href="/">Dashboard</a></li>
+            <li><a href="/vigiladores">Vigiladores</a></li>
+            <li><a href="/servicios">Servicios</a></li>
+            <li><a href="/turnos">Turnos</a></li>
+            <li><a href="/pagos">Pagos</a></li>
+        </ul>
+    </nav>
+
+    <main class="contenido">
+        <h2>Editar vigilador</h2>
+
+        <form method="POST" action="/vigiladores/editar/{{ vigilador['id'] }}" class="form-vigilador">
+            <div>
+                <label>Nombre:</label>
+                <input type="text" name="nombre" value="{{ vigilador['nombre'] }}" required>
+            </div>
+            <div>
+                <label>Apellido:</label>
+                <input type="text" name="apellido" value="{{ vigilador['apellido'] }}" required>
+            </div>
+            <div>
+                <label>DNI:</label>
+                <input type="text" name="dni" value="{{ vigilador['dni'] }}" required>
+            </div>
+            <div>
+                <label>Contacto:</label>
+                <input type="text" name="contacto" value="{{ vigilador['contacto'] }}">
+            </div>
+            <div>
+                <label>Objetivo asignado:</label>
+                <input type="text" name="objetivo_asignado" value="{{ vigilador['objetivo_asignado'] }}">
+            </div>
+
+            <button type="submit" class="btn">Guardar cambios</button>
+            <a href="/vigiladores" class="btn">Cancelar</a>
+        </form>
+    </main>
+</body>
+</html>

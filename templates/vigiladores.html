@@ -3,43 +3,88 @@
 <head>
     <meta charset="UTF-8">
     <title>Vigiladores</title>
-    <link rel="stylesheet" href="../static/css/estilos.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilos.css') }}">
 </head>
 
 <body>
     <nav class="navbar">
         <h1>Seguridad SaaS</h1>
         <ul>
-            <li><a href="index.html">Dashboard</a></li>
-            <li><a href="vigiladores.html">Vigiladores</a></li>
-            <li><a href="servicios.html">Servicios</a></li>
-            <li><a href="pagos.html">Pagos</a></li>
+            <li><a href="/">Dashboard</a></li>
+            <li><a href="/turnos/calendario">Calendario</a></li>
+            <li><a href="/vigiladores">Vigiladores</a></li>
+            <li><a href="/servicios">Servicios</a></li>
+             <li><a href="/turnos">Turnos</a></li>
+            <li><a href="/pagos">Pagos</a></li>
         </ul>
     </nav>
 
     <main class="contenido">
         <h2>Vigiladores</h2>
 
-        <button class="btn">Agregar Vigilador</button>
+        <!-- Formulario de alta de vigilador -->
+        <section>
+            <h3>Agregar vigilador</h3>
+            <form method="POST" action="/vigiladores" class="form-vigilador">
+                <div>
+                    <label>Nombre:</label>
+                    <input type="text" name="nombre" required>
+                </div>
+                <div>
+                    <label>Apellido:</label>
+                    <input type="text" name="apellido" required>
+                </div>
+                <div>
+                    <label>DNI:</label>
+                    <input type="text" name="dni" required>
+                </div>
+                <div>
+                    <label>Contacto:</label>
+                    <input type="text" name="contacto">
+                </div>
+                <div>
+                    <label>Objetivo asignado:</label>
+                    <input type="text" name="objetivo_asignado">
+                </div>
+                <button type="submit" class="btn">Guardar</button>
+            </form>
+        </section>
 
-        <table class="tabla">
-            <tr>
-                <th>Nombre</th>
-                <th>DNI</th>
-                <th>Servicio</th>
-                <th>Acciones</th>
-            </tr>
+        <!-- Tabla de lista de vigiladores -->
+        <section style="margin-top: 30px;">
+            <h3>Listado de vigiladores</h3>
+            <table class="tabla">
+    <tr>
+        <th>ID</th>
+        <th>Nombre</th>
+        <th>DNI</th>
+        <th>Contacto</th>
+        <th>Objetivo</th>
+        <th>Acciones</th>
+    </tr>
 
-            <tr>
-                <td>Carlos Pérez</td>
-                <td>12345678</td>
-                <td>Supermercado Los Andes</td>
-                <td>
-                    <button class="btn">Editar</button>
-                    <button class="btn btn-eliminar">Eliminar</button>
-                </td>
-            </tr>
-        </table>
+    {% for v in vigiladores %}
+    <tr>
+        <td>{{ v["id"] }}</td>
+        <td>{{ v["apellido"] }}, {{ v["nombre"] }}</td>
+        <td>{{ v["dni"] }}</td>
+        <td>{{ v["contacto"] }}</td>
+        <td>{{ v["objetivo_asignado"] }}</td>
+        <td>
+            <a class="btn" href="/vigiladores/editar/{{ v['id'] }}">Editar</a>
+
+            <form method="POST" action="/vigiladores/eliminar/{{ v['id'] }}" style="display:inline;">
+                <button type="submit" class="btn btn-eliminar"
+                        onclick="return confirm('¿Seguro que deseas eliminar este vigilador?');">
+                    Eliminar
+                </button>
+            </form>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+
+        </section>
     </main>
 </body>
 </html>

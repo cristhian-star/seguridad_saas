@@ -3,43 +3,83 @@
 <head>
     <meta charset="UTF-8">
     <title>Servicios</title>
-    <link rel="stylesheet" href="../static/css/estilos.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilos.css') }}">
 </head>
 
 <body>
     <nav class="navbar">
         <h1>Seguridad SaaS</h1>
         <ul>
-            <li><a href="index.html">Dashboard</a></li>
-            <li><a href="vigiladores.html">Vigiladores</a></li>
-            <li><a href="servicios.html">Servicios</a></li>
-            <li><a href="pagos.html">Pagos</a></li>
+            <li><a href="/">Dashboard</a></li>
+            <li><a href="/turnos/calendario">Calendario</a></li>
+            <li><a href="/vigiladores">Vigiladores</a></li>
+            <li><a href="/servicios">Servicios</a></li>
+            <li><a href="/turnos">Turnos</a></li>
+            <li><a href="/pagos">Pagos</a></li>
         </ul>
     </nav>
 
     <main class="contenido">
-        <h2>Servicios</h2>
+        <h2>Servicios / Objetivos</h2>
 
-        <button class="btn">Agregar Servicio</button>
+        <!-- Formulario de alta de servicio -->
+        <section>
+            <h3>Agregar servicio</h3>
+            <form method="POST" action="/servicios" class="form-vigilador">
+                <div>
+                    <label>Nombre:</label>
+                    <input type="text" name="nombre" required>
+                </div>
+                <div>
+                    <label>Dirección:</label>
+                    <input type="text" name="direccion">
+                </div>
+                <div>
+                    <label>Tipo de servicio:</label>
+                    <input type="text" name="tipo_servicio" placeholder="Banco, Country, Industria, etc.">
+                </div>
+                <div>
+                    <label>Horario:</label>
+                    <input type="text" name="horario" placeholder="Ej: 24 hs, Lun a Vie 8-20, etc.">
+                </div>
+                <button type="submit" class="btn">Guardar</button>
+            </form>
+        </section>
 
-        <table class="tabla">
-            <tr>
-                <th>Cliente</th>
-                <th>Dirección</th>
-                <th>Tipo</th>
-                <th>Acciones</th>
-            </tr>
+        <!-- Tabla de lista de servicios -->
+        <section style="margin-top: 30px;">
+            <h3>Listado de servicios</h3>
+            <table class="tabla">
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Dirección</th>
+                    <th>Tipo</th>
+                    <th>Horario</th>
+                    <th>Acciones</th>
+                </tr>
 
-            <tr>
-                <td>Banco Nación</td>
-                <td>Av. Corrientes 2000</td>
-                <td>Seguridad Física</td>
-                <td>
-                    <button class="btn">Editar</button>
-                    <button class="btn btn-eliminar">Eliminar</button>
-                </td>
-            </tr>
-        </table>
+                {% for s in servicios %}
+                <tr>
+                    <td>{{ s["id"] }}</td>
+                    <td>{{ s["nombre"] }}</td>
+                    <td>{{ s["direccion"] }}</td>
+                    <td>{{ s["tipo_servicio"] }}</td>
+                    <td>{{ s["horario"] }}</td>
+                    <td>
+                        <a class="btn" href="/servicios/editar/{{ s['id'] }}">Editar</a>
+
+                        <form method="POST" action="/servicios/eliminar/{{ s['id'] }}" style="display:inline;">
+                            <button type="submit" class="btn btn-eliminar"
+                                    onclick="return confirm('¿Seguro que deseas eliminar este servicio?');">
+                                Eliminar
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </table>
+        </section>
     </main>
 </body>
 </html>

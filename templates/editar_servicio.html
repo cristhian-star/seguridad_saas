@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Editar servicio</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilos.css') }}">
+</head>
+
+<body>
+    <nav class="navbar">
+        <h1>Seguridad SaaS</h1>
+        <ul>
+            <li><a href="/">Dashboard</a></li>
+            <li><a href="/vigiladores">Vigiladores</a></li>
+            <li><a href="/servicios">Servicios</a></li>
+            <li><a href="/pagos">Pagos</a></li>
+        </ul>
+    </nav>
+
+    <main class="contenido">
+        <h2>Editar servicio</h2>
+
+        <form method="POST" action="/servicios/editar/{{ servicio['id'] }}" class="form-vigilador">
+            <div>
+                <label>Nombre:</label>
+                <input type="text" name="nombre" value="{{ servicio['nombre'] }}" required>
+            </div>
+            <div>
+                <label>Dirección:</label>
+                <input type="text" name="direccion" value="{{ servicio['direccion'] }}">
+            </div>
+            <div>
+                <label>Tipo de servicio:</label>
+                <input type="text" name="tipo_servicio" value="{{ servicio['tipo_servicio'] }}">
+            </div>
+            <div>
+                <label>Horario:</label>
+                <input type="text" name="horario" value="{{ servicio['horario'] }}">
+            </div>
+
+            <button type="submit" class="btn">Guardar cambios</button>
+            <a href="/servicios" class="btn">Cancelar</a>
+        </form>
+    </main>
+</body>
+</html>

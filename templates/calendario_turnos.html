@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Calendario de turnos</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilos.css') }}">
+</head>
+
+<body>
+    <nav class="navbar">
+        <h1>Seguridad SaaS</h1>
+        <ul>
+            <li><a href="/">Dashboard</a></li>
+            <li><a href="/vigiladores">Vigiladores</a></li>
+            <li><a href="/servicios">Servicios</a></li>
+            <li><a href="/turnos">Turnos</a></li>
+            <li><a href="/turnos/calendario">Calendario</a></li>
+            <li><a href="/pagos">Pagos</a></li>
+        </ul>
+    </nav>
+
+    <main class="contenido">
+        <h2>Calendario de turnos (Día / Noche)</h2>
+
+        <table class="tabla">
+            <tr>
+                <th>Fecha</th>
+                <th>Turno Día (12 hs)</th>
+                <th>Turno Noche (12 hs)</th>
+            </tr>
+
+            {% for fecha in fechas %}
+            <tr>
+                <td>{{ fecha }}</td>
+
+                {# Celda turno DIA #}
+                <td>
+                    {% set turno_dia = calendario[fecha]["DIA"] %}
+                    {% if turno_dia %}
+                        <strong>Servicio:</strong> {{ turno_dia["servicio_nombre"] or "-" }}<br>
+                        <strong>Estado:</strong> {{ turno_dia["estado"] }}<br>
+                        <strong>Vigilador:</strong>
+                        {% if turno_dia["vigilador_nombre"] %}
+                            {{ turno_dia["vigilador_apellido"] }}, {{ turno_dia["vigilador_nombre"] }}
+                        {% else %}
+                            Disponible
+                        {% endif %}
+                    {% else %}
+                        Sin turno creado
+                    {% endif %}
+                </td>
+
+                {# Celda turno NOCHE #}
+                <td>
+                    {% set turno_noche = calendario[fecha]["NOCHE"] %}
+                    {% if turno_noche %}
+                        <strong>Servicio:</strong> {{ turno_noche["servicio_nombre"] or "-" }}<br>
+                        <strong>Estado:</strong> {{ turno_noche["estado"] }}<br>
+                        <strong>Vigilador:</strong>
+                        {% if turno_noche["vigilador_nombre"] %}
+                            {{ turno_noche["vigilador_apellido"] }}, {{ turno_noche["vigilador_nombre"] }}
+                        {% else %}
+                            Disponible
+                        {% endif %}
+                    {% else %}
+                        Sin turno creado
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </main>
+</body>
+</html>

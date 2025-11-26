@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Turnos</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilos.css') }}">
+</head>
+
+<body>
+    <nav class="navbar">
+        <h1>Seguridad SaaS</h1>
+        <ul>
+            <li><a href="/">Dashboard</a></li>
+            <li><a href="/vigiladores">Vigiladores</a></li>
+            <li><a href="/servicios">Servicios</a></li>
+            <li><a href="/turnos">Turnos</a></li>
+            <li><a href="/pagos">Pagos</a></li>
+        </ul>
+    </nav>
+
+    <main class="contenido">
+        <h2>Gestión de turnos (base para el calendario)</h2>
+
+        <!-- Formulario para crear un turno -->
+        <section>
+            <h3>Crear turno</h3>
+            <form method="POST" action="/turnos" class="form-vigilador">
+                <div>
+                    <label>Fecha:</label>
+                    <input type="date" name="fecha" required>
+                </div>
+                <div>
+                    <label>Franja:</label>
+                    <select name="franja" required>
+                        <option value="DIA">Día (12 hs)</option>
+                        <option value="NOCHE">Noche (12 hs)</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Servicio:</label>
+                    <select name="servicio_id" required>
+                        <option value="">Seleccionar...</option>
+                        {% for s in servicios %}
+                        <option value="{{ s['id'] }}">{{ s['nombre'] }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label>Vigilador (opcional):</label>
+                    <select name="vigilador_id">
+                        <option value="">Sin asignar (disponible)</option>
+                        {% for v in vigiladores %}
+                        <option value="{{ v['id'] }}">{{ v['apellido'] }}, {{ v['nombre'] }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <button type="submit" class="btn">Crear turno</button>
+            </form>
+        </section>
+
+        <!-- Tabla de turnos -->
+        <section style="margin-top: 30px;">
+            <h3>Turnos existentes</h3>
+            <table class="tabla">
+                <tr>
+                    <th>ID</th>
+                    <th>Fecha</th>
+                    <th>Franja</th>
+                    <th>Servicio</th>
+                    <th>Vigilador</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+
+                {% for t in turnos %}
+                <tr>
+                    <td>{{ t["id"] }}</td>
+                    <td>{{ t["fecha"] }}</td>
+                    <td>{{ t["franja"] }}</td>
+                    <td>{{ t["servicio_nombre"] or "-" }}</td>
+                    <td>
+                        {% if t["vigilador_nombre"] %}
+                            {{ t["vigilador_apellido"] }}, {{ t["vigilador_nombre"] }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                    <td>{{ t["estado"] }}</td>
+                    <td>
+                        {% if t["estado"] == "DISPONIBLE" %}
+                        <!-- Formulario para asignar vigilador -->
+                        <form method="POST" action="/turnos/asignar/{{ t['id'] }}" style="display:inline;">
+                            <select name="vigilador_id" required>
+                                <option value="">Seleccionar vigilador...</option>
+                                {% for v in vigiladores %}
+                                <option value="{{ v['id'] }}">{{ v['apellido'] }}, {{ v['nombre'] }}</option>
+                                {% endfor %}
+                            </select>
+                            <button type="submit" class="btn">Asignar</button>
+                        </form>
+                        {% endif %}
+
+                        <!-- Botón eliminar -->
+                        <form method="POST" action="/turnos/eliminar/{{ t['id'] }}" style="display:inline;">
+                            <button type="submit" class="btn btn-eliminar"
+                                    onclick="return confirm('¿Seguro que deseas eliminar este turno?');">
+                                Eliminar
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </table>
+        </section>
+    </main>
+</body>
+</html>
