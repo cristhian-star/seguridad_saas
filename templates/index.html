@@ -7,20 +7,35 @@
 
     <!-- Estilo básico -->
     <link rel="stylesheet" href="../static/css/estilos.css">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+
 </head>
 
 <body>
     <nav class="navbar">
-        <h1>Seguridad SaaS</h1>
-        <ul>
-            <li><a href="#">Dashboard</a></li>
-            <li><a href="/turnos/calendario">Calendario</a></li>
-            <li><a href="#">Vigiladores</a></li>
-            <li><a href="#">Servicios</a></li>
-            <li><a href="/turnos">Turnos</a></li>
-            <li><a href="#">Pagos</a></li>
-        </ul>
-    </nav>
+    <a href="/" class="brand">
+        <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Logo Seguridad SaaS" class="logo">
+    </a>
+
+    <ul>
+        <li><a href="/">Dashboard</a></li>
+        <li><a href="/vigiladores">Vigiladores</a></li>
+        <li><a href="/servicios">Servicios</a></li>
+        <li><a href="/turnos">Turnos</a></li>
+        <li><a href="/turnos/calendario">Calendario</a></li>
+        <li><a href="/pagos">Pagos</a></li>
+    </ul>
+
+    <div class="usuario-info">
+        {% if session.get("user_id") %}
+            <span>{{ session.get("nombre") }} ({{ session.get("rol") }})</span>
+            <a href="{{ url_for('logout') }}">Salir</a>
+        {% else %}
+            <a href="{{ url_for('login') }}">Login</a>
+        {% endif %}
+    </div>
+</nav>
+
 
     <main class="contenido">
         <h2>Panel General</h2>

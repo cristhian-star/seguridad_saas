@@ -4,71 +4,124 @@
     <meta charset="UTF-8">
     <title>Calendario de turnos</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/estilos.css') }}">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+
 </head>
 
 <body>
     <nav class="navbar">
-        <h1>Seguridad SaaS</h1>
-        <ul>
-            <li><a href="/">Dashboard</a></li>
-            <li><a href="/vigiladores">Vigiladores</a></li>
-            <li><a href="/servicios">Servicios</a></li>
-            <li><a href="/turnos">Turnos</a></li>
-            <li><a href="/turnos/calendario">Calendario</a></li>
-            <li><a href="/pagos">Pagos</a></li>
-        </ul>
-    </nav>
+    <a href="/" class="brand">
+        <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Logo Seguridad SaaS" class="logo">
+    </a>
+
+    <ul>
+        <li><a href="/">Dashboard</a></li>
+        <li><a href="/vigiladores">Vigiladores</a></li>
+        <li><a href="/servicios">Servicios</a></li>
+        <li><a href="/turnos">Turnos</a></li>
+        <li><a href="/turnos/calendario">Calendario</a></li>
+        <li><a href="/pagos">Pagos</a></li>
+    </ul>
+
+    <div class="usuario-info">
+        {% if session.get("user_id") %}
+            <span>{{ session.get("nombre") }} ({{ session.get("rol") }})</span>
+            <a href="{{ url_for('logout') }}">Salir</a>
+        {% else %}
+            <a href="{{ url_for('login') }}">Login</a>
+        {% endif %}
+    </div>
+</nav>
+
 
     <main class="contenido">
-        <h2>Calendario de turnos (Día / Noche)</h2>
+        <h2>Calendario de turnos</h2>
+        <h3>{{ nombre_mes }} {{ anio }}</h3>
 
-        <table class="tabla">
+        <!-- Filtro de mes/año -->
+        <form method="get" action="/turnos/calendario" class="filtro-mes">
+            <label>Mes:</label>
+            <select name="mes">
+                {% for m in range(1, 13) %}
+                    <option value="{{ m }}" {% if m == mes %}selected{% endif %}>
+                        {{ ["","Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"][m] }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <label>Año:</label>
+            <input type="number" name="anio" value="{{ anio }}">
+
+            <button type="submit" class="btn">Ver</button>
+        </form>
+
+        <!-- Leyenda -->
+        <div class="leyenda">
+            <span class="badge badge-cubierto">CUBIERTO</span>
+            <span class="badge badge-disponible">DISPONIBLE</span>
+            <span class="badge badge-sin">SIN TURNO</span>
+        </div>
+
+        <!-- Calendario -->
+        <table class="tabla-calendario">
             <tr>
-                <th>Fecha</th>
-                <th>Turno Día (12 hs)</th>
-                <th>Turno Noche (12 hs)</th>
+                <th>Lun</th>
+                <th>Mar</th>
+                <th>Mié</th>
+                <th>Jue</th>
+                <th>Vie</th>
+                <th>Sáb</th>
+                <th>Dom</th>
             </tr>
 
-            {% for fecha in fechas %}
+            {% for semana in semanas %}
             <tr>
-                <td>{{ fecha }}</td>
-
-                {# Celda turno DIA #}
-                <td>
-                    {% set turno_dia = calendario[fecha]["DIA"] %}
-                    {% if turno_dia %}
-                        <strong>Servicio:</strong> {{ turno_dia["servicio_nombre"] or "-" }}<br>
-                        <strong>Estado:</strong> {{ turno_dia["estado"] }}<br>
-                        <strong>Vigilador:</strong>
-                        {% if turno_dia["vigilador_nombre"] %}
-                            {{ turno_dia["vigilador_apellido"] }}, {{ turno_dia["vigilador_nombre"] }}
-                        {% else %}
-                            Disponible
-                        {% endif %}
+                {% for dia in semana %}
+                    {% if dia == 0 %}
+                        <td class="dia-vacio"></td>
                     {% else %}
-                        Sin turno creado
-                    {% endif %}
-                </td>
+                        {% set info_dia = turnos_mes.get(dia, {}) %}
+                        {% set turno_dia = info_dia.get("DIA") %}
+                        {% set turno_noche = info_dia.get("NOCHE") %}
+                        <td class="dia-cal">
+                            <div class="numero-dia">{{ dia }}</div>
 
-                {# Celda turno NOCHE #}
-                <td>
-                    {% set turno_noche = calendario[fecha]["NOCHE"] %}
-                    {% if turno_noche %}
-                        <strong>Servicio:</strong> {{ turno_noche["servicio_nombre"] or "-" }}<br>
-                        <strong>Estado:</strong> {{ turno_noche["estado"] }}<br>
-                        <strong>Vigilador:</strong>
-                        {% if turno_noche["vigilador_nombre"] %}
-                            {{ turno_noche["vigilador_apellido"] }}, {{ turno_noche["vigilador_nombre"] }}
-                        {% else %}
-                            Disponible
-                        {% endif %}
-                    {% else %}
-                        Sin turno creado
+                            <div class="turno turno-dia">
+                                <strong>Día:</strong>
+                                {% if turno_dia %}
+                                    <span class="badge {% if turno_dia['estado'] == 'CUBIERTO' %}badge-cubierto{% else %}badge-disponible{% endif %}">
+                                        {{ turno_dia["estado"] }}
+                                    </span><br>
+                                    <small>{{ turno_dia["servicio_nombre"] or "-" }}</small><br>
+                                    {% if turno_dia["vigilador_nombre"] %}
+                                        <small>{{ turno_dia["vigilador_apellido"] }}, {{ turno_dia["vigilador_nombre"] }}</small>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="badge badge-sin">SIN TURNO</span>
+                                {% endif %}
+                            </div>
+
+                            <div class="turno turno-noche">
+                                <strong>Noche:</strong>
+                                {% if turno_noche %}
+                                    <span class="badge {% if turno_noche['estado'] == 'CUBIERTO' %}badge-cubierto{% else %}badge-disponible{% endif %}">
+                                        {{ turno_noche["estado"] }}
+                                    </span><br>
+                                    <small>{{ turno_noche["servicio_nombre"] or "-" }}</small><br>
+                                    {% if turno_noche["vigilador_nombre"] %}
+                                        <small>{{ turno_noche["vigilador_apellido"] }}, {{ turno_noche["vigilador_nombre"] }}</small>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="badge badge-sin">SIN TURNO</span>
+                                {% endif %}
+                            </div>
+                        </td>
                     {% endif %}
-                </td>
+                {% endfor %}
             </tr>
             {% endfor %}
         </table>
     </main>
 </body>
 </html>
+

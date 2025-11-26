@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Registro - Seguridad SaaS</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilos.css') }}">
+</head>
+
+<body class="login-body">
+
+    <div class="login-container">
+
+        <!-- LOGO CENTRADO -->
+        <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Logo" class="login-logo">
+
+        <h2 class="login-title">Crear Cuenta</h2>
+
+        <!-- MENSAJES DEL SISTEMA -->
+        {% with mensajes = get_flashed_messages(with_categories=true) %}
+          {% if mensajes %}
+            <ul class="login-mensajes">
+              {% for categoria, mensaje in mensajes %}
+                <li class="{{ categoria }}">{{ mensaje }}</li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+        {% endwith %}
+
+        <!-- FORMULARIO DE REGISTRO -->
+        <form method="POST" action="/registro" class="login-form">
+
+            <div>
+                <label>Nombre completo</label>
+                <input type="text" name="nombre" required>
+            </div>
+
+            <div>
+                <label>Email</label>
+                <input type="email" name="email" required>
+            </div>
+
+            <div>
+                <label>Contraseña</label>
+                <input type="password" name="password" required>
+            </div>
+
+            <div>
+                <label>Rol</label>
+                <select name="rol" required>
+                    <option value="ADMIN">Administrador</option>
+                    <option value="VIGILADOR">Vigilador</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn-login">Crear usuario</button>
+        </form>
+
+        <p class="login-footer">
+            ¿Ya tenés cuenta?
+            <a href="/login">Iniciar sesión</a>
+        </p>
+
+    </div>
+
+</body>
+</html>

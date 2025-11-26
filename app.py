@@ -1,18 +1,98 @@
-from flask import Flask, render_template, request, redirect, url_for
+from flask import Flask, render_template, request, redirect, url_for, session, flash
+from werkzeug.security import generate_password_hash, check_password_hash
 from database import (create_tables, insertar_vigilador, obtener_vigiladores, obtener_vigilador_por_id, actualizar_vigilador,eliminar_vigilador, insertar_servicio, obtener_servicios, obtener_servicio_por_id, actualizar_servicio, eliminar_servicio, insertar_turno,
-obtener_turnos_detalle, asignar_vigilador_a_turno, eliminar_turno,)
-from datetime import datetime
+obtener_turnos_detalle, asignar_vigilador_a_turno, eliminar_turno,
+crear_usuario, obtener_usuario_por_email,)
+from datetime import date, datetime
+from functools import wraps
+import calendar
 
  
 
 app = Flask(__name__)
-app.secret_key = "clave-super-secreta-123"  # luego la cambiamos si querés
+def login_requerido(f):
+    @wraps(f)
+    def wrapper(*args, **kwargs):
+        if "user_id" not in session:
+            return redirect(url_for("login"))
+        return f(*args, **kwargs)
+    return wrapper
+
+
+def admin_requerido(f):
+    @wraps(f)
+    def wrapper(*args, **kwargs):
+        if "user_id" not in session:
+            return redirect(url_for("login"))
+        if session.get("rol") != "ADMIN":
+            flash("No tenés permisos para acceder a esta sección.", "error")
+            return redirect(url_for("index"))
+        return f(*args, **kwargs)
+    return wrapper
+
+
+app.secret_key = "clave-super-secreta-123" # luego la cambiamos si querés
+
+@app.route("/registro", methods=["GET", "POST"])
+def registro():
+    if request.method == "POST":
+        nombre = request.form.get("nombre")
+        email = request.form.get("email")
+        password = request.form.get("password")
+        rol = request.form.get("rol")  # ADMIN o VIGILADOR
+
+        password_hash = generate_password_hash(password)
+
+        # Por ahora no vinculamos vigilador_id, lo dejamos en None
+        try:
+            crear_usuario(email, password_hash, nombre, rol)
+            flash("Usuario creado correctamente. Ahora podés iniciar sesión.", "success")
+            return redirect(url_for("login"))
+        except Exception as e:
+            flash("Error al crear usuario. ¿Ese email ya existe?", "error")
+            print(e)
+
+    return render_template("registro.html")
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "POST":
+        email = request.form.get("email")
+        password = request.form.get("password")
+
+        usuario = obtener_usuario_por_email(email)
+        if usuario is None:
+            flash("Usuario no encontrado", "error")
+            return redirect(url_for("login"))
+
+        if not check_password_hash(usuario["password_hash"], password):
+            flash("Contraseña incorrecta", "error")
+            return redirect(url_for("login"))
+
+        # Login correcto
+        session["user_id"] = usuario["id"]
+        session["email"] = usuario["email"]
+        session["nombre"] = usuario["nombre"]
+        session["rol"] = usuario["rol"]
+
+        flash(f"Bienvenido, {usuario['nombre']} ({usuario['rol']})", "success")
+        return redirect(url_for("index"))
+
+    return render_template("login.html")
+
+@app.route("/logout")
+def logout():
+    session.clear()
+    flash("Sesión cerrada.", "success")
+    return redirect(url_for("login"))
 
 @app.route("/")
+@login_requerido
 def index():
     return render_template("index.html")
 
+
 @app.route("/vigiladores", methods=["GET", "POST"])
+@admin_requerido
 def vista_vigiladores():
     if request.method == "POST":
         nombre = request.form.get("nombre")
@@ -52,6 +132,7 @@ def eliminar_vigilador_route(vigilador_id):
 
 
 @app.route("/servicios", methods=["GET", "POST"])
+@admin_requerido
 def vista_servicios():
     if request.method == "POST":
         nombre = request.form.get("nombre")
@@ -84,6 +165,7 @@ def eliminar_servicio_route(servicio_id):
     return redirect(url_for("vista_servicios"))
 
 @app.route("/turnos", methods=["GET", "POST"])
+@admin_requerido
 def vista_turnos():
     if request.method == "POST":
         fecha = request.form.get("fecha")
@@ -124,32 +206,54 @@ def eliminar_turno_route(turno_id):
     return redirect(url_for("vista_turnos"))
 
 @app.route("/turnos/calendario")
+@login_requerido
 def calendario_turnos():
+    # Mes y año seleccionados (si no viene nada, usar mes actual)
+    hoy = date.today()
+    mes = request.args.get("mes", default=hoy.month, type=int)
+    anio = request.args.get("anio", default=hoy.year, type=int)
+
+    # Traemos todos los turnos con detalle
     turnos = obtener_turnos_detalle()
 
-    # Agrupamos los turnos por fecha, y dentro de cada fecha por franja (DIA / NOCHE)
-    calendario = {}
+    # Diccionario: día -> {"DIA": turno, "NOCHE": turno}
+    turnos_mes = {}
 
     for t in turnos:
-        fecha = t["fecha"]          # ej: '2025-11-25'
-        franja = t["franja"]        # 'DIA' o 'NOCHE'
+        if not t["fecha"]:
+            continue
 
-        if fecha not in calendario:
-            calendario[fecha] = {"DIA": None, "NOCHE": None}
+        dt = datetime.strptime(t["fecha"], "%Y-%m-%d")
+        if dt.year == anio and dt.month == mes:
+            dia = dt.day
+            if dia not in turnos_mes:
+                turnos_mes[dia] = {"DIA": None, "NOCHE": None}
+            franja = t["franja"]  # "DIA" o "NOCHE"
+            turnos_mes[dia][franja] = t
 
-        calendario[fecha][franja] = t
+    # Estructura de semanas para el mes (como un calendario real)
+    semanas = calendar.monthcalendar(anio, mes)
 
-    # Ordenamos las fechas (para que se vea prolijo)
-    fechas_ordenadas = sorted(calendario.keys())
+    # Nombre del mes en castellano
+    nombres_meses = [
+        "", "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+        "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
+    ]
+    nombre_mes = nombres_meses[mes]
 
     return render_template(
         "calendario_turnos.html",
-        calendario=calendario,
-        fechas=fechas_ordenadas,
+        semanas=semanas,
+        turnos_mes=turnos_mes,
+        mes=mes,
+        anio=anio,
+        nombre_mes=nombre_mes,
     )
 
 
+
 @app.route("/pagos")
+@login_requerido
 def vista_pagos():
     return render_template("pagos.html")
 

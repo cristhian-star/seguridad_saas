@@ -52,6 +52,19 @@ def create_tables():
         FOREIGN KEY(vigilador_id) REFERENCES vigiladores(id)
     );
     """)
+        # Tabla de usuarios del sistema (para login)
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS usuarios (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        email TEXT NOT NULL UNIQUE,
+        password_hash TEXT NOT NULL,
+        nombre TEXT,
+        rol TEXT NOT NULL,           -- ADMIN o VIGILADOR
+        vigilador_id INTEGER,
+        FOREIGN KEY(vigilador_id) REFERENCES vigiladores(id)
+    );
+    """)
+
 
     conn.commit()
     conn.close()
@@ -212,3 +225,25 @@ def eliminar_turno(turno_id):
     conn.commit()
     conn.close()
     
+# =========================
+# USUARIOS (LOGIN)
+# =========================
+
+def crear_usuario(email, password_hash, nombre, rol, vigilador_id=None):
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute("""
+        INSERT INTO usuarios (email, password_hash, nombre, rol, vigilador_id)
+        VALUES (?, ?, ?, ?, ?)
+    """, (email, password_hash, nombre, rol, vigilador_id))
+    conn.commit()
+    conn.close()
+
+
+def obtener_usuario_por_email(email):
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute("SELECT * FROM usuarios WHERE email = ?;", (email,))
+    fila = cursor.fetchone()
+    conn.close()
+    return fila
